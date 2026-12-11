@@ -33,6 +33,48 @@ describe('CrossValidate', () => {
         net.train(xorTrainingData);
       }).toThrow('Training set size is too small for 1 k folds of 4');
     });
+    it('tests every item exactly once when data does not divide evenly into k folds', () => {
+      const data = [];
+      for (let i = 0; i < 10; i++) {
+        data.push({ input: [i, 0], output: [i % 2] });
+      }
+      const net = new CrossValidate(() => new FakeNN());
+      net.shuffleArray = (input) => input;
+      const testedInputs: number[] = [];
+      net.testPartition = (trainOpts, trainSet, testSet) => {
+        expect(trainSet.length + testSet.length).toBe(data.length);
+        testSet.forEach((datum: { input: number[] }) =>
+          testedInputs.push(datum.input[0])
+        );
+        return {
+          trainTime: 0,
+          testTime: 0,
+          iterations: 10,
+          error: 0.05,
+          total: testSet.length,
+          misclasses: [],
+          network: new FakeNN({
+            inputSize: 2,
+            hiddenLayers: [1],
+            outputSize: 1,
+          }).toJSON(),
+        };
+      };
+      const result = net.train(data, undefined, 4);
+      expect(testedInputs.sort((a, b) => a - b)).toEqual([
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+      ]);
+      expect(result.stats.total).toBe(10);
+    });
     it('handles successful training', () => {
       class SpyFakeNN extends FakeNN {
         setActivation() {

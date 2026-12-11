@@ -223,8 +223,10 @@ export default class CrossValidate<
     let isBinary = null;
 
     for (let i = 0; i < k; i++) {
+      const testStart = Math.floor((i * data.length) / k);
+      const testEnd = Math.floor(((i + 1) * data.length) / k);
       const dclone = data.slice(0);
-      const testSet = dclone.splice(i * size, size);
+      const testSet = dclone.splice(testStart, testEnd - testStart);
       const trainSet = dclone;
       const result = this.testPartition(trainOpts, trainSet, testSet);
 
