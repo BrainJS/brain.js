@@ -117,6 +117,26 @@ describe('toSvg', () => {
       expect(json.svg.text[1].class).toBe('test-label');
       expect(json.svg.text[1]['#text']).toBe('second');
     });
+    it('uses trained sizes when only hiddenLayers is set', () => {
+      const net = new NeuralNetwork({ hiddenLayers: [3] });
+      net.train(
+        [
+          { input: [0, 0], output: [0] },
+          { input: [0, 1], output: [1] },
+          { input: [1, 0], output: [1] },
+          { input: [1, 1], output: [0] },
+        ],
+        { iterations: 1 }
+      );
+      const svg = toSVG(net, options);
+      expect(parser.validate(svg)).toBe(true);
+      const json = parser.parse(svg, {
+        ignoreAttributes: false,
+        attributeNamePrefix: '',
+      });
+      expect(json.svg.rect.length).toBe(2);
+      expect(json.svg.circle.length).toBe(4);
+    });
   });
 
   describe('`json` NeuralNetwork input', () => {
