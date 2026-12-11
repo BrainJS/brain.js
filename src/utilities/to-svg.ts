@@ -365,6 +365,9 @@ export function getNeuralNetworkSizes<
     | NeuralNetworkGPU<InputType, OutputType>
 ): number[] {
   const { options, sizes } = net;
+  if (sizes?.length) {
+    return sizes;
+  }
   const { inputSize, outputSize, hiddenLayers } = options;
   if (!sizes) {
     if (typeof inputSize === 'number' && inputSize < 1) {
